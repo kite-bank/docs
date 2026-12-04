@@ -1,3 +1,5 @@
+<img src="logo.svg" width="56" height="56" alt="Kite Bank">
+
 # Kite Bank — документація
 
 Нова документація проєкту. Поштова документація (`docs/`, `index.html`) лишається

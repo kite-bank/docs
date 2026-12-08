@@ -8,3 +8,4 @@
 - [Роадмап](roadmap.md) — модулі, план на ~11 тижнів, як працюємо
 - [Глосарій](glossary.md) — єдина мова: терміни, «не плутати з», заборонені синоніми
 - [Ролі й актори](roles.md) — CLIENT / OPERATOR / ADMIN, зовнішні системи, матриця прав
+- [User stories: customers і auth](stories/customers-auth.md) — реєстрація, вхід, KYC, блокування клієнта

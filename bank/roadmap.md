@@ -25,7 +25,7 @@ Java/Spring і архітектурі на домені, де помилки з 
 
 ⭐ — ядро. Якщо доведеться різати обсяг, ріжемо з кінця таблиці.
 
-**Стек:** Java 25, Spring Boot 4, Spring Modulith, PostgreSQL, Flyway, Testcontainers,
+**Стек:** Java 25, Gradle, Spring Boot 4, Spring Modulith, PostgreSQL, Flyway, Testcontainers,
 ArchUnit, Docker Compose, GitHub Actions. Фронт — Vue на `@kite-post/ui`, наприкінці.
 
 ## План

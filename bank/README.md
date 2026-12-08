@@ -12,3 +12,4 @@
 - [User stories: accounts](stories/accounts.md) — відкриття, заморозка, закриття рахунку, діаграма станів
 - [User stories: transfers і ledger](stories/transfers-ledger.md) — перекази, проводки, ідемпотентність, ліміт, комісія
 - [Карта модулів](modules.md) — хто кого викликає, події, схеми даних, правила для ArchUnit
+- [ADR-001: модульний моноліт](adr/001-modular-monolith.md) — чому не мікросервіси, що втрачаємо, коли переглянути

@@ -137,8 +137,9 @@ public record Money(BigDecimal amount, Currency currency) { ... }
 2. Курс — `NUMERIC(19,6)`, ставка — `NUMERIC(7,4)`.
 3. Типи `MONEY`, `REAL`, `DOUBLE PRECISION` для грошей заборонені. (`MONEY` у PostgreSQL
    залежить від налаштування `lc_monetary` і не зберігає валюту.)
-4. Мапінг `Money` ↔ колонки — `@Embeddable` (або JPA-конвертер) у `shared`, один на всю
-   систему.
+4. Мапінг `Money` ↔ колонки — `@Embeddable` (або JPA-конвертер) у підпакеті
+   `ua.kite.bank.shared.jpa`, один на всю систему. Самі `Money` і `Currency` лишаються
+   без JPA й Spring: правило R4 карти модулів поширюється на весь `shared`, крім `shared.jpa`.
 
 ### 5. API (JSON)
 

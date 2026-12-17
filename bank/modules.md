@@ -32,6 +32,9 @@
    співробітників), паролі, ролі й не залежить ні від кого. `customers` кличе `auth`
    напряму: при реєстрації (створити користувача `CLIENT` у тій самій транзакції) і при
    блокуванні (вимкнути вхід одразу). Подія тут дала б цикл `customers ⇄ auth`.
+   Поточного користувача (`CurrentUser`, `Role`) інші модулі бачать лише через вузький
+   іменований інтерфейс `auth::security`, а не весь API `auth`
+   ([ADR-003](adr/003-auth-security.md)).
 7. **`audit`, `notifications`, `statements` — верхні листки.** Вони слухають доменні події
    інших модулів, але **на них не залежить ніхто**. Модулі не знають, що їх аудитують.
 8. **Кожен модуль — своя схема в PostgreSQL.** Жодних FK і JOIN між схемами: інший модуль
@@ -66,6 +69,7 @@ flowchart TB
         fx
     end
     shared[["shared: Money, Currency, ID"]]
+    security[["auth::security: CurrentUser, Role"]]
 
     L4 --> L3
     L4 --> L2
@@ -77,11 +81,22 @@ flowchart TB
     L2 --> L0
     L1 --> L0
     L0 -.-> shared
+    L1 -.-> security
+    L2 -.-> security
+    L3 -.-> security
+    L4 -.-> security
+    ledger -.-> security
 ```
 
 Усі модулі можуть залежати від `shared`; `shared` не залежить ні від кого (навіть від
 Spring) — це прості `record` і `enum`. Єдиний виняток — підпакет `shared.jpa` із
 JPA-мапінгом `Money` ([ADR-002](adr/002-money.md)).
+
+`auth::security` — підпакет `auth.security` з `@NamedInterface`: поточний користувач для
+контролерів ([ADR-003](adr/003-auth-security.md)). Його бачать модулі з HTTP-API, яким
+потрібні «свої» або `actorId` (список — у таблиці R3); `fx` і `notifications` — ні.
+Стрілка `ledger → auth::security` — єдина всередині шару 0; циклу немає, бо `auth`
+залежить лише від `shared`.
 
 ## Прямі виклики
 
@@ -195,24 +210,25 @@ Flyway у схемі `ledger`. У `accounts` їх немає: клієнт їх 
 
 Дозволені залежності (R3):
 
-| Модуль        | Може залежати від                                            |
-| ------------- | ------------------------------------------------------------ |
-| shared        | —                                                            |
-| auth          | shared                                                       |
-| ledger        | shared                                                       |
-| fx            | shared                                                       |
-| customers     | auth, shared                                                 |
-| accounts      | customers, ledger, shared                                    |
-| transfers     | accounts, ledger, fx, shared                                 |
-| cards         | accounts, ledger, shared                                     |
-| notifications | customers, accounts, transfers, cards, shared                |
-| statements    | ledger, accounts, shared                                     |
-| audit         | customers, auth, accounts, transfers, cards, shared          |
+| Модуль        | Може залежати від                                                      |
+| ------------- | ---------------------------------------------------------------------- |
+| shared        | —                                                                      |
+| auth          | shared                                                                 |
+| ledger        | auth :: security, shared                                               |
+| fx            | shared                                                                 |
+| customers     | auth, auth :: security, shared                                         |
+| accounts      | customers, ledger, auth :: security, shared                            |
+| transfers     | accounts, ledger, fx, auth :: security, shared                         |
+| cards         | accounts, ledger, auth :: security, shared                             |
+| notifications | customers, accounts, transfers, cards, shared                          |
+| statements    | ledger, accounts, auth :: security, shared                             |
+| audit         | customers, auth, accounts, transfers, cards, auth :: security, shared  |
 
-> Кожен модуль, крім `shared`, ще бачить `auth` для поточного користувача з JWT. Це
-> технічна залежність: на тижні 1 вирішимо, чи це окремий іменований інтерфейс
-> `auth::security`, чи частина `shared`. Циклу вона не створює, бо `auth` ні від кого не
-> залежить.
+> `auth :: security` — іменований інтерфейс модуля `auth` з поточним користувачем, а не
+> весь `auth` ([ADR-003](adr/003-auth-security.md)). Основний API `auth` бачать лише
+> `customers` (`createUser`, `disableUser`) і `audit` (події `auth`). У `package-info`
+> рядок пишеться саме так, з пробілами навколо `::`; з'явиться в коді на тижні 2 разом з
+> першим контролером.
 
 ## Свідомі компроміси
 
